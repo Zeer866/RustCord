@@ -1,9 +1,12 @@
-//! Rust-first mobile UI foundation for RustCord.
-//!
-//! This crate is intentionally isolated from the desktop binary. Android
-//! lifecycle, API/session wiring and APK packaging are added in later steps.
+//! Rust-first mobile UI foundation and JNI bridge for RustCord.
+ //!
+ //! The Android Activity is a thin host. Mobile application logic and the
+ //! native bridge live in this Rust crate, isolated from the desktop binary.
 
 use egui::{Align, Layout, RichText, Ui};
+use jni::objects::JClass;
+use jni::sys::jstring;
+use jni::JNIEnv;
 
 /// The initial lightweight navigation destinations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -14,7 +17,7 @@ pub enum MobileTab {
     Profile,
 }
 
-/// Minimal responsive shell rendered by the Android host's egui surface.
+/// Minimal responsive shell for the future native egui Android renderer.
 pub fn render_mobile_shell(ui: &mut Ui, selected: &mut MobileTab) {
     ui.with_layout(Layout::top_down(Align::Min), |ui| {
         ui.heading(RichText::new("RustCord").strong());
@@ -52,9 +55,19 @@ pub fn render_mobile_shell(ui: &mut Ui, selected: &mut MobileTab) {
     });
 }
 
-/// Stable bridge value for the Android host while the native Activity is wired.
+/// Stable bridge value exposed to Android.
 pub fn app_name() -> &'static str {
     "RustCord"
+}
+
+/// JNI entry point called by com.rustcord.mobile.MainActivity.
+#[no_mangle]
+pub extern "system" fn Java_com_rustcord_mobile_MainActivity_nativeAppName(
+    mut env: JNIEnv,
+    _activity: JClass,
+) -> jstring {
+    env.new_string(app_name())
+        .map_or(std::ptr::null_mut(), |value| value.into_raw())
 }
 
 #[cfg(test)]
