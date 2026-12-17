@@ -1,0 +1,32 @@
+name: Android ARM64 Rust check
+
+on:
+  push:
+    branches: [android-arm64-lite]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/android-arm64.yml"
+  pull_request:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/android-arm64.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust-arm64:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+      - name: Check mobile crate for Android ARM64
+        run: cargo check --manifest-path mobile/rustcord-mobile/Cargo.toml --target aarch64-linux-android
+      - name: Run host-side unit tests
+        run: cargo test --manifest-path mobile/rustcord-mobile/Cargo.toml
