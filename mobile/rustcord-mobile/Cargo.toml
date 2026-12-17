@@ -1,0 +1,13 @@
+[package]
+name = "rustcord-mobile"
+version = "0.1.0"
+edition = "2021"
+license = "PolyForm-Noncommercial-1.0.0"
+description = "Rust-first lightweight Android client foundation for RustCord"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+egui = "0.29"
+jni = "0.21"
